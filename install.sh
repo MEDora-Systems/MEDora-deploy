@@ -58,7 +58,7 @@ verify_release() {
   command -v cosign >/dev/null 2>&1 || { echo "Cosign is required to verify the Medora release" >&2; exit 1; }
   cosign verify-blob \
     --bundle "$release_dir/SHA256SUMS.sigstore.json" \
-    --certificate-identity-regexp '^https://github\.com/CyberspaceConsulting/MEDora/\.github/workflows/release-images\.yml@refs/tags/v[^/]+$' \
+    --certificate-identity-regexp '^https://github\.com/MEDora-Systems/MEDora/\.github/workflows/release-images\.yml@refs/tags/v[^/]+$' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
     "$release_dir/SHA256SUMS" >/dev/null || {
       echo "The release checksum signature is invalid" >&2
@@ -100,7 +100,7 @@ else
   if [ "$release_tag" = current ]; then
     curl --fail --location --retry 3 --silent --show-error \
       -o "$download_dir/current-release" \
-      "https://raw.githubusercontent.com/CyberspaceConsulting/medora-deploy/main/current-release"
+      "https://raw.githubusercontent.com/MEDora-Systems/MEDora-deploy/main/current-release"
     IFS= read -r release_tag < "$download_dir/current-release" || {
       echo "The current MEDora release tag could not be read" >&2
       exit 1
@@ -109,7 +109,7 @@ else
   case "$release_tag" in
     *[!A-Za-z0-9._-]*|'') echo "MEDORA_RELEASE_TAG contains an invalid release tag" >&2; exit 1 ;;
   esac
-  release_url="https://github.com/CyberspaceConsulting/medora-deploy/releases/download/$release_tag"
+  release_url="https://github.com/MEDora-Systems/MEDora-deploy/releases/download/$release_tag"
   curl --fail --location --retry 3 --silent --show-error \
     -o "$download_dir/compose.yaml" "$release_url/compose.yaml"
   curl --fail --location --retry 3 --silent --show-error \
@@ -195,7 +195,74 @@ import_secret() {
   ' -- "$2"
 }
 
+command -v uuidgen >/dev/null 2>&1 || { echo "uuidgen is required to identify this installation" >&2; exit 1; }
+if [ -f "$target/.installation_id" ]; then
+  IFS= read -r installation_id < "$target/.installation_id"
+else
+  installation_id="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+  printf '%s\n' "$installation_id" > "$target/.installation_id"
+  chmod 600 "$target/.installation_id"
+fi
+case "$installation_id" in
+  ????????-????-????-????-????????????) ;;
+  *) echo "The saved MEDora installation ID is invalid" >&2; exit 1 ;;
+esac
+case "$installation_id" in
+  *[!0-9a-fA-F-]*) echo "The saved MEDora installation ID is invalid" >&2; exit 1 ;;
+esac
 if [ -n "$source_compose" ]; then
+  release_version="${MEDORA_VERSION:-0.1.0}"
+else
+  release_version="$(awk '$1 == "x-medora-version:" { if (++count > 1) exit 1; version = $2 } END { if (count != 1) exit 1; print version }' "$target/compose.yaml")" || {
+    echo "The release Compose file has no unique MEDora version" >&2; exit 1
+  }
+fi
+case "$release_version" in
+  v-[0-9]*|v[0-9]*|[0-9]*) ;;
+  *) echo "The MEDora version is invalid" >&2; exit 1 ;;
+esac
+case "$release_version" in
+  *[!A-Za-z0-9.-]*) echo "The MEDora version is invalid" >&2; exit 1 ;;
+esac
+release_channel="main"
+case "$release_version" in
+  *-alpha*|*-test*) release_channel="test" ;;
+esac
+if ! ( : </dev/tty ) 2>/dev/null; then
+  echo "Run the installer from a terminal to enter the MEDora license key securely" >&2
+  exit 1
+fi
+printf 'MEDora-Lizenzschlüssel: ' >/dev/tty
+tty_state="$(stty -g </dev/tty)" || { echo "Could not read terminal settings" >&2; exit 1; }
+stty -echo </dev/tty || { echo "Could not disable terminal echo" >&2; exit 1; }
+tty_echo_disabled=1
+if ! IFS= read -r license_token </dev/tty; then
+  echo >&2
+  echo "Could not read the MEDora license key" >&2
+  exit 1
+fi
+stty "$tty_state" </dev/tty
+tty_echo_disabled=0
+printf '\n' >&2
+case "$license_token" in
+  *[!A-Za-z0-9._-]*|'') echo "The MEDora license key has an invalid format" >&2; exit 1 ;;
+esac
+activation_payload="$(printf '{"license_token":"%s","installation_id":"%s","medora_version":"%s","release_channel":"%s"}' \
+  "$license_token" "$installation_id" "$release_version" "$release_channel")"
+license_api_url="${MEDORA_LICENSE_API_URL:-https://lic.api.cyberspaceconsulting.de/api/v1}"
+case "$license_api_url" in
+  https://*) ;;
+  *) echo "MEDORA_LICENSE_API_URL must use HTTPS" >&2; exit 1 ;;
+esac
+if ! printf '%s' "$activation_payload" | curl --fail --silent --show-error \
+  --header 'Content-Type: application/json' --data-binary @- \
+  --output /dev/null "$license_api_url/instances/activate"; then
+  echo "MEDora did not authorize this license and installation; no images were downloaded" >&2
+  exit 1
+fi
+unset activation_payload
+if [ -n "$source_compose" ]; then
+  unset license_token
   export MEDORA_BACKUP_HOST_DIR="$target/backups"
   (
     if [ -n "${COMPOSE_ENV_FILES:-}" ]; then
@@ -224,68 +291,6 @@ if [ -n "$source_compose" ]; then
     fi
   )
 else
-  command -v uuidgen >/dev/null 2>&1 || { echo "uuidgen is required to identify this installation" >&2; exit 1; }
-  if [ -f "$target/.installation_id" ]; then
-    IFS= read -r installation_id < "$target/.installation_id"
-  else
-    installation_id="$(uuidgen | tr '[:upper:]' '[:lower:]')"
-    printf '%s\n' "$installation_id" > "$target/.installation_id"
-    chmod 600 "$target/.installation_id"
-  fi
-  case "$installation_id" in
-    ????????-????-????-????-????????????) ;;
-    *) echo "The saved MEDora installation ID is invalid" >&2; exit 1 ;;
-  esac
-  case "$installation_id" in
-    *[!0-9a-fA-F-]*) echo "The saved MEDora installation ID is invalid" >&2; exit 1 ;;
-  esac
-  release_version="$(awk '$1 == "x-medora-version:" { if (++count > 1) exit 1; version = $2 } END { if (count != 1) exit 1; print version }' "$target/compose.yaml")" || {
-    echo "The release Compose file has no unique MEDora version" >&2; exit 1
-  }
-  case "$release_version" in
-    v-[0-9]*|v[0-9]*) ;;
-    *) echo "The release Compose file contains an invalid MEDora version" >&2; exit 1 ;;
-  esac
-  case "$release_version" in
-    *[!A-Za-z0-9.-]*) echo "The release Compose file contains an invalid MEDora version" >&2; exit 1 ;;
-  esac
-  release_channel="main"
-  case "$release_version" in
-    *-alpha*|*-test*) release_channel="test" ;;
-  esac
-  if ! ( : </dev/tty ) 2>/dev/null; then
-    echo "Run the installer from a terminal to enter the MEDora license key securely" >&2
-    exit 1
-  fi
-  printf 'MEDora-Lizenzschlüssel: ' >/dev/tty
-  tty_state="$(stty -g </dev/tty)" || { echo "Could not read terminal settings" >&2; exit 1; }
-  stty -echo </dev/tty || { echo "Could not disable terminal echo" >&2; exit 1; }
-  tty_echo_disabled=1
-  if ! IFS= read -r license_token </dev/tty; then
-    echo >&2
-    echo "Could not read the MEDora license key" >&2
-    exit 1
-  fi
-  stty "$tty_state" </dev/tty
-  tty_echo_disabled=0
-  printf '\n' >&2
-  case "$license_token" in
-    *[!A-Za-z0-9._-]*|'') echo "The MEDora license key has an invalid format" >&2; exit 1 ;;
-  esac
-  activation_payload="$(printf '{"license_token":"%s","installation_id":"%s","medora_version":"%s","release_channel":"%s"}' \
-    "$license_token" "$installation_id" "$release_version" "$release_channel")"
-  license_api_url="${MEDORA_LICENSE_API_URL:-https://lic.api.cyberspaceconsulting.de/api/v1}"
-  case "$license_api_url" in
-    https://*) ;;
-    *) echo "MEDORA_LICENSE_API_URL must use HTTPS" >&2; exit 1 ;;
-  esac
-  if ! printf '%s' "$activation_payload" | curl --fail --silent --show-error \
-    --header 'Content-Type: application/json' --data-binary @- \
-    --output /dev/null "$license_api_url/instances/activate"; then
-    echo "MEDora did not authorize this license and installation; no images were downloaded" >&2
-    exit 1
-  fi
-  unset activation_payload
   docker_auth_dir="$(mktemp -d)"
   chmod 700 "$docker_auth_dir"
   registry_host="registry.cyberspaceconsulting.de"

@@ -13,7 +13,7 @@ MEDora wird als Release mit Docker Compose gestartet. Weboberfläche, API und Po
 Für die Standardinstallation genügt dieser Befehl. Der Installer fragt den Lizenzschlüssel verdeckt im Terminal ab, prüft die Installation beim MEDora-Lizenzserver und lädt private Images erst nach Freigabe:
 
 ```sh
-curl --fail --location --silent --show-error https://raw.githubusercontent.com/CyberspaceConsulting/medora-deploy/main/install.sh | sh
+curl --fail --location --silent --show-error https://raw.githubusercontent.com/MEDora-Systems/MEDora-deploy/main/install.sh | sh
 ```
 
 Der Installer verwendet den im öffentlichen Repository markierten aktuellen
@@ -23,10 +23,10 @@ nicht in die Shell-Historie geschrieben. Für ein bestimmtes Alpha-Release kann
 der Tag explizit angegeben werden:
 
 ```sh
-curl --fail --location --silent --show-error https://raw.githubusercontent.com/CyberspaceConsulting/medora-deploy/main/install.sh | MEDORA_RELEASE_TAG=RELEASE_TAG sh
+curl --fail --location --silent --show-error https://raw.githubusercontent.com/MEDora-Systems/MEDora-deploy/main/install.sh | MEDORA_RELEASE_TAG=RELEASE_TAG sh
 ```
 
-Die öffentlichen Installationsdateien liegen im [medora-deploy-Repository](https://github.com/CyberspaceConsulting/medora-deploy). Jedes Release enthält eine von MEDora GitHub Actions signierte Prüfsummenliste. Die Compose-Datei pinnt Backend und Web per Image-Digest. Die Images selbst bleiben privat auf GHCR und werden nur über den lizenzgeprüften Registry-Proxy ausgeliefert; Kunden benötigen keinen GitHub-Account.
+Die öffentlichen Installationsdateien liegen im [medora-deploy-Repository](https://github.com/MEDora-Systems/MEDora-deploy). Jedes Release enthält eine von MEDora GitHub Actions signierte Prüfsummenliste. Die Compose-Datei pinnt Backend und Web per Image-Digest. Die Images selbst bleiben privat auf GHCR und werden nur über den lizenzgeprüften Registry-Proxy ausgeliefert; Kunden benötigen keinen GitHub-Account.
 
 Für Updates sicherst du zuerst Datenbank, Schlüssel und Konfiguration und führst denselben Installer erneut im bestehenden Installationsverzeichnis aus. Er verwendet die dort gespeicherte Installations-ID weiter und fragt den Lizenzschlüssel erneut ab.
 
@@ -62,7 +62,7 @@ veröffentlichte Release `v-0.4.1.1-alpha` unterstützt die Option nicht.
   target="$(pwd)/medora"
   tmpdir=$(mktemp -d)
   trap 'rm -rf "$tmpdir"' EXIT
-  url=https://github.com/CyberspaceConsulting/medora-deploy/releases/download/RELEASE_TAG
+  url=https://github.com/MEDora-Systems/MEDora-deploy/releases/download/RELEASE_TAG
   for asset in install.sh compose.yaml SHA256SUMS SHA256SUMS.sigstore.json verify-integrity.sh; do
     curl -fsSL -o "$tmpdir/$asset" "$url/$asset"
   done
@@ -102,7 +102,7 @@ Der Installer prüft die signierte Release-Prüfsummenliste automatisch. Für di
   set -eu
   tmpdir=$(mktemp -d)
   trap 'rm -rf "$tmpdir"' EXIT
-  url=https://github.com/CyberspaceConsulting/medora-deploy/releases/download/RELEASE_TAG
+  url=https://github.com/MEDora-Systems/MEDora-deploy/releases/download/RELEASE_TAG
   for asset in compose.yaml SHA256SUMS SHA256SUMS.sigstore.json verify-integrity.sh; do
     curl -fsSL -o "$tmpdir/$asset" "$url/$asset"
   done
@@ -110,7 +110,7 @@ Der Installer prüft die signierte Release-Prüfsummenliste automatisch. Für di
     cd "$tmpdir"
     cosign verify-blob \
       --bundle SHA256SUMS.sigstore.json \
-      --certificate-identity-regexp '^https://github\.com/CyberspaceConsulting/MEDora/\.github/workflows/release-images\.yml@refs/tags/v[^/]+$' \
+      --certificate-identity-regexp '^https://github\.com/MEDora-Systems/MEDora/\.github/workflows/release-images\.yml@refs/tags/v[^/]+$' \
       --certificate-oidc-issuer https://token.actions.githubusercontent.com \
       SHA256SUMS
     awk '$2 == "compose.yaml" || $2 == "verify-integrity.sh" { print; count++ } END { if (count != 2) exit 1 }' SHA256SUMS > assets.sha256
@@ -166,14 +166,14 @@ ausgehenden HTTPS-Zugriff auf GitHub und Sigstore voraus.
      tag=RELEASE_TAG
      tmpdir=$(mktemp -d)
      trap 'rm -rf "$tmpdir"' EXIT
-     url="https://github.com/CyberspaceConsulting/medora-deploy/releases/download/$tag"
+     url="https://github.com/MEDora-Systems/MEDora-deploy/releases/download/$tag"
      for asset in integrity-agent.py compose.integrity.yaml SHA256SUMS SHA256SUMS.sigstore.json; do
        curl -fsSL -o "$tmpdir/$asset" "$url/$asset"
      done
      (
        cd "$tmpdir"
        cosign verify-blob --bundle SHA256SUMS.sigstore.json \
-         --certificate-identity "https://github.com/CyberspaceConsulting/MEDora/.github/workflows/release-images.yml@refs/tags/$tag" \
+         --certificate-identity "https://github.com/MEDora-Systems/MEDora/.github/workflows/release-images.yml@refs/tags/$tag" \
          --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
        awk '$2 == "integrity-agent.py" { agent++; print } $2 == "compose.integrity.yaml" { overlay++; print } END { if (agent != 1 || overlay != 1) exit 1 }' SHA256SUMS > assets.sha256
        sha256sum --check assets.sha256
@@ -232,7 +232,7 @@ laufenden Images nicht dem konfigurierten Release entsprechen.
 ## Aus dem Quellcode
 
 Der MEDora-Anwendungscode ist privat. Kunden verwenden zur Installation die
-öffentlichen signierten Release-Artefakte aus [medora-deploy](https://github.com/CyberspaceConsulting/medora-deploy).
+öffentlichen signierten Release-Artefakte aus [medora-deploy](https://github.com/MEDora-Systems/MEDora-deploy).
 
 ## Nächste Schritte
 
