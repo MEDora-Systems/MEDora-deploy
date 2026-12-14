@@ -10,7 +10,7 @@ export default defineConfig({
     nav: [
       { text: 'Erste Schritte', link: '/getting-started/' },
       { text: 'Funktionen', link: '/features/' },
-      { text: 'Releases', link: 'https://github.com/CyberspaceConsulting/medora-deploy/releases' },
+      { text: 'Releases', link: 'https://github.com/MEDora-Systems/MEDora-deploy/releases' },
     ],
     search: { provider: 'local' },
     outline: { label: 'Auf dieser Seite' },
@@ -55,10 +55,10 @@ export default defineConfig({
       { text: 'Architektur', link: '/architecture' },
       { text: 'Datenschutz-Prüfungen', link: '/development/privacy-checks' },
     ],
-    socialLinks: [{ icon: 'github', link: 'https://github.com/CyberspaceConsulting/medora-deploy' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/MEDora-Systems/MEDora-deploy' }],
     footer: { message: 'MEDora befindet sich in einer frühen Alpha-Phase.' },
     editLink: {
-      pattern: 'https://github.com/CyberspaceConsulting/medora-deploy/edit/main/docs/:path',
+      pattern: 'https://github.com/MEDora-Systems/MEDora-deploy/edit/main/docs/:path',
       text: 'Diese Seite bearbeiten',
     },
   },

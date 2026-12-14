@@ -1,7 +1,7 @@
 # MEDora aktualisieren
 
 Plane eine kurze Unterbrechung ein und lies vor dem Update die Hinweise zum
-neuen Release auf [medora-deploy GitHub Releases](https://github.com/CyberspaceConsulting/medora-deploy/releases).
+neuen Release auf [medora-deploy GitHub Releases](https://github.com/MEDora-Systems/MEDora-deploy/releases).
 Der Update-Hinweis in der Anwendung vergleicht Images über den lizenzgeprüften
 Registry-Proxy. Sichere zuerst Datenbank, Verschlüsselungsschlüssel und
 Konfiguration; prüfe auch, ob das Backup wiederherstellbar ist. Führe kein
@@ -19,13 +19,13 @@ Anmeldedaten nur der Installer verwaltet.
 Für das neueste stabile Release:
 
 ```sh
-curl --fail --location --silent --show-error https://raw.githubusercontent.com/CyberspaceConsulting/medora-deploy/main/install.sh | sh -s -- /pfad/zur/medora-installation
+curl --fail --location --silent --show-error https://raw.githubusercontent.com/MEDora-Systems/MEDora-deploy/main/install.sh | sh -s -- /pfad/zur/medora-installation
 ```
 
 Für ein Alpha- oder gezieltes Release ersetze `RELEASE_TAG` durch dessen Tag:
 
 ```sh
-curl --fail --location --silent --show-error https://raw.githubusercontent.com/CyberspaceConsulting/medora-deploy/main/install.sh | MEDORA_RELEASE_TAG=RELEASE_TAG sh -s -- /pfad/zur/medora-installation
+curl --fail --location --silent --show-error https://raw.githubusercontent.com/MEDora-Systems/MEDora-deploy/main/install.sh | MEDORA_RELEASE_TAG=RELEASE_TAG sh -s -- /pfad/zur/medora-installation
 ```
 
 Der Installer verifiziert die signierten Release-Prüfsummen, prüft die

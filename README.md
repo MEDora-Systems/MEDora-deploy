@@ -1,11 +1,11 @@
 # MEDora – Dokumentation & Deployment
 
-[![Dokumentation](https://img.shields.io/badge/Dokumentation-online-39835d)](https://cyberspaceconsulting.github.io/medora-deploy/)
-[![Release](https://img.shields.io/github/v/release/CyberspaceConsulting/medora-deploy?include_prereleases&label=Release)](https://github.com/CyberspaceConsulting/medora-deploy/releases)
-[![Status](https://img.shields.io/badge/Status-Alpha-orange)](https://cyberspaceconsulting.github.io/medora-deploy/)
+[![Dokumentation](https://img.shields.io/badge/Dokumentation-online-39835d)](https://medora-systems.github.io/medora-deploy/)
+[![Release](https://img.shields.io/github/v/release/MEDora-Systems/MEDora-deploy?include_prereleases&label=Release)](https://github.com/MEDora-Systems/MEDora-deploy/releases)
+[![Status](https://img.shields.io/badge/Status-Alpha-orange)](https://medora-systems.github.io/medora-deploy/)
 
 Dieses öffentliche Repository enthält die Dokumentation und den Installer für
-[MEDora](https://cyberspaceconsulting.github.io/medora-deploy/), eine
+[MEDora](https://medora-systems.github.io/medora-deploy/), eine
 selbst gehostete Anwendung für die Dienstplanung. Der Anwendungscode und die
 Container-Images sind nicht öffentlich. Die Images werden nach erfolgreicher
 Lizenzprüfung über einen Registry-Proxy bereitgestellt; ein GitHub-Konto ist
@@ -29,18 +29,18 @@ Für die Installation benötigst du:
 Führe den Installer im gewünschten übergeordneten Verzeichnis aus:
 
 ```sh
-curl --fail --location --silent --show-error https://raw.githubusercontent.com/CyberspaceConsulting/medora-deploy/main/install.sh | sh
+curl --fail --location --silent --show-error https://raw.githubusercontent.com/MEDora-Systems/MEDora-deploy/main/install.sh | sh
 ```
 
 Der Installer verwendet standardmäßig das Unterverzeichnis `medora`, fragt
 den Lizenzschlüssel verdeckt ab und prüft Release-Signatur und Prüfsummen.
 Erst nach Lizenzfreigabe werden die privaten Images heruntergeladen.
 Anschließend erreichst du MEDora unter `http://localhost:8080` und kannst
-die [Ersteinrichtung](https://cyberspaceconsulting.github.io/medora-deploy/getting-started/first-setup)
+die [Ersteinrichtung](https://medora-systems.github.io/medora-deploy/getting-started/first-setup)
 abschließen.
 
 Details zu Voraussetzungen, Ports und Konfiguration stehen in der
-[Installationsanleitung](https://cyberspaceconsulting.github.io/medora-deploy/getting-started/installation).
+[Installationsanleitung](https://medora-systems.github.io/medora-deploy/getting-started/installation).
 
 ## Releases und Tags
 
@@ -49,15 +49,15 @@ installierst du das neueste Alpha-/Test-Release; ein erneuter Aufruf im
 bestehenden Installationsverzeichnis behält dessen Kanal bei. `-stable` und
 `-latest` erzwingen den stabilen Kanal. Alle verfügbaren Versionen und ihre
 Hinweise findest du unter
-[Releases](https://github.com/CyberspaceConsulting/medora-deploy/releases).
+[Releases](https://github.com/MEDora-Systems/MEDora-deploy/releases).
 
 Um eine bestimmte Version auszuwählen, setze `MEDORA_RELEASE_TAG` auf einen
 veröffentlichten Tag. Die Kanaloptionen lassen sich ebenfalls mit dem Installer
 verwenden:
 
 ```sh
-curl --fail --location --silent --show-error https://raw.githubusercontent.com/CyberspaceConsulting/medora-deploy/main/install.sh | MEDORA_RELEASE_TAG=RELEASE_TAG sh
-curl --fail --location --silent --show-error https://raw.githubusercontent.com/CyberspaceConsulting/medora-deploy/main/install.sh | sh -s -- -alpha
+curl --fail --location --silent --show-error https://raw.githubusercontent.com/MEDora-Systems/MEDora-deploy/main/install.sh | MEDORA_RELEASE_TAG=RELEASE_TAG sh
+curl --fail --location --silent --show-error https://raw.githubusercontent.com/MEDora-Systems/MEDora-deploy/main/install.sh | sh -s -- -alpha
 ```
 
 Ältere Alpha-Releases können bekannte Installations- oder Datenbankprobleme
@@ -70,11 +70,11 @@ Vor Updates Datenbank, Verschlüsselungsschlüssel und Konfiguration sichern.
 Führe den Installer danach im bisherigen übergeordneten Verzeichnis erneut
 aus, damit die vorhandene Installation und ihre Installations-ID weiter
 verwendet werden. Weitere Hinweise, auch zu bestehenden Installationen,
-stehen in der [Update-Anleitung](https://cyberspaceconsulting.github.io/medora-deploy/getting-started/update).
+stehen in der [Update-Anleitung](https://medora-systems.github.io/medora-deploy/getting-started/update).
 
-- [Docker Compose und Speicher](https://cyberspaceconsulting.github.io/medora-deploy/getting-started/docker-compose)
-- [Umgebungsvariablen und Secrets](https://cyberspaceconsulting.github.io/medora-deploy/getting-started/environment-variables)
-- [Fehlerbehebung](https://cyberspaceconsulting.github.io/medora-deploy/troubleshooting)
+- [Docker Compose und Speicher](https://medora-systems.github.io/medora-deploy/getting-started/docker-compose)
+- [Umgebungsvariablen und Secrets](https://medora-systems.github.io/medora-deploy/getting-started/environment-variables)
+- [Fehlerbehebung](https://medora-systems.github.io/medora-deploy/troubleshooting)
 
 Den Datenverschlüsselungsschlüssel getrennt von der Datenbank sichern: Ohne
 den ursprünglichen Schlüssel lassen sich verschlüsselte Daten nicht
