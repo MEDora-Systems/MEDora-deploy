@@ -4,7 +4,7 @@ export default defineConfig({
   lang: 'de-DE',
   title: 'MEDora',
   description: 'Dokumentation zur Dienstplanung für Teams mit Schichtbetrieb',
-  base: '/medora-deploy/',
+  base: '/MEDora-deploy/',
   lastUpdated: true,
   themeConfig: {
     nav: [
